@@ -6,8 +6,9 @@ import axios from 'axios';
 import {styles} from '../../styles/styles';
 import ReviewerGroupDetailsScreen from './ReviewerGroupDetailsScreen';
 import ReviewerMarkEntryScreen from './ReviewerMarkEntryScreen';
+import ENV from '../../config/env';
 
-const API_URL = 'http://10.220.91.171:7000/api';
+const API_URL = ENV.API_BASE_URL;
 
 const ReviewerDashboard = ({token, user, onLogout}) => {
   const [groups, setGroups] = useState([]);

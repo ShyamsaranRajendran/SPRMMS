@@ -14,8 +14,9 @@ import {
 } from 'react-native-paper';
 import {getGroupReviews, createReview} from '../../services/api';
 import axios from 'axios';
+import ENV from '../../config/env';
 
-const API_URL = 'http://10.220.91.171:7000/api';
+const API_URL = ENV.API_BASE_URL;
 
 const GroupDetails = ({route, navigation}) => {
   const {group, token} = route.params;

@@ -3,10 +3,11 @@ import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator,
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {LinearGradient} from 'expo-linear-gradient';
 import axios from 'axios';
-import {Calendar, FileText, Users, CheckSquare, Trash2, Plus} from 'lucide-react-native';
+import {Calendar, FileText, Users, CheckSquare, Trash2, Plus, Info} from 'lucide-react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import ENV from '../../config/env';
 
-const API_URL = 'http://10.220.91.171:7000/api';
+const API_URL = ENV.API_BASE_URL;
 
 const CreateReview = ({ token, onBack }) => {
   const [groups, setGroups] = useState([]);
@@ -140,9 +141,34 @@ const CreateReview = ({ token, onBack }) => {
             <FileText color="#2563eb" size={24} strokeWidth={2.5} />
           </View>
           <View style={localStyles.headerTextContainer}>
-            <Text style={localStyles.headerTitle}>Create Review</Text>
-            <Text style={localStyles.headerSubtitle}>Set up review session for groups</Text>
+            <Text style={localStyles.headerTitle}>Create Review Session</Text>
+            <Text style={localStyles.headerSubtitle}>Configure and schedule review for student groups</Text>
           </View>
+        </View>
+
+        {/* Quick Guide */}
+        <View style={{
+          backgroundColor: "#e3f2fd",
+          marginHorizontal: 16,
+          marginBottom: 16,
+          paddingHorizontal: 16,
+          paddingVertical: 14,
+          borderRadius: 12,
+          borderLeftWidth: 4,
+          borderLeftColor: "#2196F3"
+        }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+            <Info size={18} color="#1976D2" strokeWidth={2.5} />
+            <Text style={{ fontSize: 14, fontWeight: "700", color: "#1976D2", marginLeft: 8 }}>
+              Quick Setup Guide
+            </Text>
+          </View>
+          <Text style={{ fontSize: 13, color: "#1565C0", lineHeight: 20 }}>
+            1️⃣ Name your review{"\n"}
+            2️⃣ Set the scheduled date{"\n"}
+            3️⃣ Configure marking criteria (must total 100){"\n"}
+            4️⃣ Select student groups to review
+          </Text>
         </View>
 
         {/* Review Details Section */}
@@ -151,10 +177,14 @@ const CreateReview = ({ token, onBack }) => {
             <View style={[localStyles.sectionIconBadge, {backgroundColor: '#2563eb15'}]}>
               <FileText color="#2563eb" size={18} strokeWidth={2.5} />
             </View>
-            <Text style={localStyles.sectionTitle}>Review Details</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={localStyles.sectionTitle}>Review Details</Text>
+              <Text style={localStyles.sectionSubtitle}>Basic information about the review</Text>
+            </View>
           </View>
 
-          <Text style={localStyles.inputLabel}>Review Name</Text>
+          <Text style={localStyles.inputLabel}>Review Name *</Text>
+          <Text style={localStyles.inputHelper}>Choose a clear, descriptive name (e.g., "Review I", "Mid-term Review")</Text>
           <TextInput
             style={localStyles.modernInput}
             value={formData.reviewName}
@@ -163,7 +193,8 @@ const CreateReview = ({ token, onBack }) => {
             placeholderTextColor="#9ca3af"
           />
 
-          <Text style={localStyles.inputLabel}>Scheduled Date</Text>
+          <Text style={[localStyles.inputLabel, { marginTop: 16 }]}>Scheduled Date *</Text>
+          <Text style={localStyles.inputHelper}>When will this review session take place?</Text>
           <TouchableOpacity
             onPress={() => setShowDatePicker(true)}
             style={localStyles.datePickerButton}
@@ -198,18 +229,49 @@ const CreateReview = ({ token, onBack }) => {
             </View>
             <View style={{flex: 1}}>
               <Text style={localStyles.sectionTitle}>Marking Criteria</Text>
-              <Text style={localStyles.sectionSubtitle}>
-                Total: {markingCriteria.reduce((sum, c) => sum + parseInt(c.maxMarks || 0), 0)}/100 marks
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
+                <Text style={localStyles.sectionSubtitle}>
+                  Total: {markingCriteria.reduce((sum, c) => sum + parseInt(c.maxMarks || 0), 0)}/100 marks
+                </Text>
+                {markingCriteria.reduce((sum, c) => sum + parseInt(c.maxMarks || 0), 0) === 100 && (
+                  <View style={{ marginLeft: 8, backgroundColor: '#e8f5e9', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}>
+                    <Text style={{ fontSize: 11, color: '#2e7d32', fontWeight: '600' }}>✓ Valid</Text>
+                  </View>
+                )}
+                {markingCriteria.reduce((sum, c) => sum + parseInt(c.maxMarks || 0), 0) !== 100 && markingCriteria.reduce((sum, c) => sum + parseInt(c.maxMarks || 0), 0) > 0 && (
+                  <View style={{ marginLeft: 8, backgroundColor: '#ffebee', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}>
+                    <Text style={{ fontSize: 11, color: '#c62828', fontWeight: '600' }}>⚠ Must = 100</Text>
+                  </View>
+                )}
+              </View>
             </View>
           </View>
 
-          {markingCriteria.map((criteria, index) => (
-            <View key={index} style={localStyles.criteriaCard}>
+          <View style={{
+            backgroundColor: "#fff9e6",
+            paddingHorizontal: 12,
+            paddingVertical: 10,
+            borderRadius: 8,
+            marginBottom: 16,
+            borderLeftWidth: 3,
+            borderLeftColor: "#ffb300"
+          }}>
+            <Text style={{ fontSize: 12, color: "#8b6914", lineHeight: 18 }}>
+              💡 Define evaluation criteria and assign marks. The total must equal 100.
+            </Text>
+          </View>
+
+          {markingCriteria.map((criteria, index) => {
+            const isOverLimit = markingCriteria.reduce((sum, c) => sum + parseInt(c.maxMarks || 0), 0) > 100;
+            return (
+            <View key={index} style={[localStyles.criteriaCard, isOverLimit && { borderColor: '#ef4444' }]}>
               <View style={localStyles.criteriaHeader}>
                 <View style={localStyles.criteriaBadge}>
                   <Text style={localStyles.criteriaBadgeText}>{index + 1}</Text>
                 </View>
+                <Text style={{ fontSize: 13, fontWeight: '600', color: '#666', flex: 1, marginLeft: 8 }}>
+                  Criterion {index + 1}
+                </Text>
                 {markingCriteria.length > 1 && (
                   <TouchableOpacity
                     onPress={() => {
@@ -222,6 +284,7 @@ const CreateReview = ({ token, onBack }) => {
                   </TouchableOpacity>
                 )}
               </View>
+              <Text style={{ fontSize: 12, color: '#666', marginBottom: 6 }}>Criteria Name *</Text>
               <TextInput
                 style={localStyles.modernInput}
                 value={criteria.name}
@@ -230,9 +293,10 @@ const CreateReview = ({ token, onBack }) => {
                   updated[index].name = text;
                   setMarkingCriteria(updated);
                 }}
-                placeholder="Criteria Name"
+                placeholder="e.g., System Study, Presentation Skills"
                 placeholderTextColor="#9ca3af"
               />
+              <Text style={{ fontSize: 12, color: '#666', marginBottom: 6, marginTop: 10 }}>Maximum Marks *</Text>
               <TextInput
                 style={localStyles.modernInput}
                 value={criteria.maxMarks.toString()}
@@ -241,12 +305,12 @@ const CreateReview = ({ token, onBack }) => {
                   updated[index].maxMarks = parseInt(text) || 0;
                   setMarkingCriteria(updated);
                 }}
-                placeholder="Maximum Marks"
+                placeholder="0"
                 keyboardType="numeric"
                 placeholderTextColor="#9ca3af"
               />
             </View>
-          ))}
+          )})}
 
           <TouchableOpacity
             onPress={() => {
@@ -270,19 +334,28 @@ const CreateReview = ({ token, onBack }) => {
             </View>
             <View style={{flex: 1}}>
               <Text style={localStyles.sectionTitle}>Select Groups</Text>
-              <Text style={localStyles.sectionSubtitle}>
-                {selectedGroups.length} group{selectedGroups.length !== 1 ? 's' : ''} selected
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
+                <Text style={localStyles.sectionSubtitle}>
+                  {selectedGroups.length} group{selectedGroups.length !== 1 ? 's' : ''} selected
+                </Text>
+                {selectedGroups.length > 0 && (
+                  <View style={{ marginLeft: 8, backgroundColor: '#e8f5e9', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}>
+                    <Text style={{ fontSize: 11, color: '#2e7d32', fontWeight: '600' }}>✓ Ready</Text>
+                  </View>
+                )}
+              </View>
             </View>
             <TouchableOpacity 
               onPress={selectAllGroups}
               style={localStyles.selectAllButton}
             >
               <Text style={localStyles.selectAllText}>
-                {filteredGroups.length > 0 && filteredGroups.every(g => selectedGroups.includes(g._id)) ? 'Clear' : 'All'}
+                {filteredGroups.length > 0 && filteredGroups.every(g => selectedGroups.includes(g._id)) ? 'Clear' : 'Select All'}
               </Text>
             </TouchableOpacity>
           </View>
+
+          <Text style={{ fontSize: 12, color: '#666', marginBottom: 8 }}>Search and select groups to include in this review *</Text>
 
           <TextInput
             style={localStyles.searchInput}
@@ -469,6 +542,12 @@ const localStyles = StyleSheet.create({
     fontWeight: '600',
     color: '#374151',
     marginBottom: 8,
+  },
+  inputHelper: {
+    fontSize: 12,
+    color: '#6b7280',
+    marginBottom: 8,
+    lineHeight: 16,
   },
   modernInput: {
     backgroundColor: '#fff',

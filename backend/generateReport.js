@@ -234,13 +234,13 @@ async function generatePDF(fields) {
     if (fields.sup_s2_total) write(String(fields.sup_s2_total), 652, 1123 - 814, 14);
     if (fields.sup_s3_total) write(String(fields.sup_s3_total), 698, 1123 - 814, 14);
 
-    // COMMENTS (bottom left section)
-    const commentText = (fields.comments && fields.comments.trim()) ? fields.comments.substring(0, 400) : 'No Comments';
-    const commentLines = wrapText(commentText, 460, 13);
+    // COMMENTS (bottom left section) - Single unified comment from all reviewers
+    const commentText = (fields.comments && fields.comments.trim()) ? fields.comments.substring(0, 500) : 'No Comments';
+    const commentLines = wrapText(commentText, 460, 12);
     let commentY = 1123 - 850;
     commentLines.forEach((line, index) => {
-      if (index < 4) { // Limit to 4 lines
-        write(line, 255, commentY - (index * 13), 13);
+      if (index < 5) { // Allow up to 5 lines for unified comments
+        write(line, 255, commentY - (index * 12), 12);
       }
     });
 

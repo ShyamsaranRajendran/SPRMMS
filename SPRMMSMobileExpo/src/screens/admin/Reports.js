@@ -8,8 +8,9 @@ import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
 import {ChevronLeft} from 'lucide-react-native';
 import {styles} from '../../styles/styles';
+import ENV from '../../config/env';
 
-const API_URL = 'http://10.220.91.171:7000/api';
+const API_URL = ENV.API_BASE_URL;
 
 const Reports = ({ token, onBack }) => {
   const [groups, setGroups] = useState([]);

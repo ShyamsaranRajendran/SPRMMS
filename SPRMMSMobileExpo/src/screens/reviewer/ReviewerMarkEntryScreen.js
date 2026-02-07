@@ -4,8 +4,9 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import { ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react-native';
 import axios from 'axios';
 import {styles} from '../../styles/styles';
+import ENV from '../../config/env';
 
-const API_URL = 'http://10.220.91.171:7000/api';
+const API_URL = ENV.API_BASE_URL;
 
 const ReviewerMarkEntryScreen = ({ review, onBack, token, user }) => {
   const [students, setStudents] = useState([]);

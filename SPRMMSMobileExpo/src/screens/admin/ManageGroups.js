@@ -4,7 +4,9 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import axios from 'axios';
 import {styles} from '../../styles/styles';
 import { Plus, ChevronLeft } from "lucide-react-native";
-const API_URL = 'http://10.220.91.171:7000/api';
+import ENV from '../../config/env';
+
+const API_URL = ENV.API_BASE_URL;
 
 const ManageGroups = ({ token, onBack, onNavigate }) => {
   const [groups, setGroups] = useState([]);

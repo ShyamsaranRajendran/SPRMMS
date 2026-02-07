@@ -1135,11 +1135,23 @@ router.get('/reports/group/:groupId/pdf', async (req, res) => {
     const reviewId = req.query.reviewId;
     let filteredMarks = marks;
     let selectedReview = null;
+    let allReviews = [];
+    
     if (reviewId && reviewId !== 'all') {
       filteredMarks = marks.filter(mark => mark.review._id.toString() === reviewId);
       if (filteredMarks.length > 0) {
         selectedReview = filteredMarks[0].review;
+        allReviews = [selectedReview];
       }
+    } else {
+      // Collect all unique reviews
+      const reviewMap = new Map();
+      marks.forEach(mark => {
+        if (mark.review && mark.review._id) {
+          reviewMap.set(mark.review._id.toString(), mark.review);
+        }
+      });
+      allReviews = Array.from(reviewMap.values());
     }
 
     // Get marking criteria from the first mark's review (all marks in same review have same criteria)
@@ -1202,17 +1214,26 @@ router.get('/reports/group/:groupId/pdf', async (req, res) => {
       return reviewerData.students[studentRegNo].total.toString();
     };
 
-    // Helper function to get comment from a reviewer from the review's reviewerComments
+    // Helper function to get comment from a reviewer from all reviews
     const getReviewerComment = (reviewerEntry) => {
-      if (!reviewerEntry || !selectedReview || !selectedReview.reviewerComments) return '';
+      if (!reviewerEntry || !allReviews || allReviews.length === 0) return '';
       const reviewerId = reviewerEntry[0]; // Get reviewer ID from entry
       
-      // Find the comment for this reviewer in the review's reviewerComments array
-      const reviewerCommentObj = selectedReview.reviewerComments.find(
-        rc => rc.reviewer._id.toString() === reviewerId
-      );
+      // Collect all comments from this reviewer across all reviews
+      const comments = [];
+      allReviews.forEach(review => {
+        if (review && review.reviewerComments) {
+          const reviewerCommentObj = review.reviewerComments.find(
+            rc => rc.reviewer && rc.reviewer._id && rc.reviewer._id.toString() === reviewerId
+          );
+          if (reviewerCommentObj && reviewerCommentObj.comments && reviewerCommentObj.comments.trim()) {
+            comments.push(reviewerCommentObj.comments.trim());
+          }
+        }
+      });
       
-      return reviewerCommentObj?.comments || '';
+      // Return all comments joined
+      return comments.join(' ');
     };
 
     // Get field keys from marking criteria (support up to 5 criteria)
@@ -1352,12 +1373,33 @@ router.get('/reports/group/:groupId/pdf', async (req, res) => {
       sup_s2_total: getTotal(finalSupervisor, students[1]?.regNo),
       sup_s3_total: getTotal(finalSupervisor, students[2]?.regNo),
       
-      // Comments - Single combined text from all reviewers
-      comments: [
-        reviewer1 && getReviewerComment(reviewer1) ? getReviewerComment(reviewer1) : '',
-        reviewer2 && getReviewerComment(reviewer2) ? getReviewerComment(reviewer2) : '',
-        finalSupervisor && getReviewerComment(finalSupervisor) ? getReviewerComment(finalSupervisor) : ''
-      ].filter(c => c.trim() !== '').join(' ') || 'No Comments',
+      // Comments - Single unified comment from all reviewers
+      comments: (() => {
+        const allComments = [];
+        
+        const r1Comment = reviewer1 && getReviewerComment(reviewer1) ? getReviewerComment(reviewer1).trim() : '';
+        const r2Comment = reviewer2 && getReviewerComment(reviewer2) ? getReviewerComment(reviewer2).trim() : '';
+        const supComment = finalSupervisor && getReviewerComment(finalSupervisor) ? getReviewerComment(finalSupervisor).trim() : '';
+       
+        
+        if (r1Comment) {
+          allComments.push(r1Comment);
+        }
+        if (r2Comment) {
+          allComments.push(r2Comment);
+        }
+        if (supComment) {
+          allComments.push(supComment);
+        }
+        
+        const finalComment = allComments.length === 0 
+          ? 'No Comments'
+          : allComments.length === 1
+          ? allComments[0]
+          : allComments.join('.');
+        
+        return finalComment;
+      })(),
       
       // Date
       date: new Date().toLocaleDateString(),

@@ -19,22 +19,25 @@ app.use('/api/reviewer', require('./routes/reviewerRoutes')); // Handles both re
 app.use('/api/student', require('./routes/studentRoutes'));
 // app.use('/api/supervisor', require('./routes/supervisorRoutes')); // Deprecated - merged into reviewer routes
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-.then(() => console.log('✅ MongoDB Connected'))
-.catch(err => console.error('❌ MongoDB Connection Error:', err));
-
 // Health check route
 app.get('/', (req, res) => {
   res.json({ message: 'SPRMMS Backend API is running!' });
 });
 
-const PORT = process.env.PORT || 7000;
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-});
+// Only connect to MongoDB and start server if not in test mode
+if (process.env.NODE_ENV !== 'test') {
+  // Connect to MongoDB
+  mongoose.connect(process.env.MONGODB_URI, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+  })
+  .then(() => console.log('✅ MongoDB Connected'))
+  .catch(err => console.error('❌ MongoDB Connection Error:', err));
+
+  const PORT = process.env.PORT || 7000;
+  app.listen(PORT, () => {
+    console.log(`🚀 Server running on port ${PORT}`);
+  });
+}
 
 module.exports = app;

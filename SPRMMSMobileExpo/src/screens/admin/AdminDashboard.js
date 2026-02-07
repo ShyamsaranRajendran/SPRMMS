@@ -5,8 +5,9 @@ import {LinearGradient} from 'expo-linear-gradient';
 import axios from 'axios';
 import {LogOut, Users, FolderOpen, CheckCircle, UserPlus, FileText, BarChart3, ClipboardList, ChevronRight} from 'lucide-react-native';
 import {styles} from '../../styles/styles';
+import ENV from '../../config/env';
 
-const API_URL = 'http://10.220.91.171:7000/api';
+const API_URL = ENV.API_BASE_URL;
 
 const AdminDashboard = ({ token, onLogout, onNavigate }) => {
   const [stats, setStats] = useState(null);

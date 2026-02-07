@@ -4,8 +4,9 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import axios from 'axios';
 import {ChevronLeft, Plus} from 'lucide-react-native';
 import {styles} from '../../styles/styles';
+import ENV from '../../config/env';
 
-const API_URL = 'http://10.220.91.171:7000/api';
+const API_URL = ENV.API_BASE_URL;
 
 const ManageUsers = ({ token, onBack, onNavigate }) => {
   const [users, setUsers] = useState([]);
